@@ -138,6 +138,7 @@ class kpi::home (
 
     contain kpi::home::tmux
     File[$home] -> Class['kpi::home::tmux']
+    contain kpi::home::atuin
 
     if $kpi::os::is_darwin {
       File[$home] -> class { 'kpi::darwin':

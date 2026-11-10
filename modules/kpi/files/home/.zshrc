@@ -502,3 +502,6 @@ fi
 [ -f /opt/miniconda3/etc/profile.d/conda.sh ] && source /opt/miniconda3/etc/profile.d/conda.sh
 
 [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
+
+# atuin owns Ctrl-R (after ~/.fzf.zsh, which binds it too); Up stays zsh's own.
+(( $+commands[atuin] )) && eval "$(atuin init zsh --disable-up-arrow)"
