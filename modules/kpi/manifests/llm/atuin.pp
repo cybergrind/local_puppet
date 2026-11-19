@@ -8,11 +8,8 @@
 # ATUIN_HOME, so these all share that directory's history, never ~/.atuin.
 # Each step runs only once its agent is installed and is skipped when it is
 # already in place; the agent CLIs edit their own config files.
-class kpi::home::atuin {
-  $home = $kpi::home::home_dir
-  # SKIP_SANDBOX: the agents in ~/.local/bin may be sbox wrappers.
-  $env = ["HOME=${home}", 'SKIP_SANDBOX=1']
-  $path = ["${home}/.local/bin", '/opt/homebrew/bin', '/usr/local/bin', '/usr/bin', '/bin']
+class kpi::llm::atuin {
+  $home = $kpi::llm::home_dir
 
   $steps = {
     'atuin mcp install claude-code' => {
@@ -54,9 +51,9 @@ class kpi::home::atuin {
       unless      => $step['unless'],
       provider    => shell,
       cwd         => $home,
-      user        => $kpi::home::user,
-      environment => $env,
-      path        => $path,
+      user        => $kpi::llm::user,
+      environment => $kpi::llm::env,
+      path        => $kpi::llm::path,
       require     => [Kpi::Install['atuin'], File[$home]],
     }
   }

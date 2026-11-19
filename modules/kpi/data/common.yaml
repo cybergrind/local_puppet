@@ -30,4 +30,4 @@ kpi::packages::common::pkgs:
   - duf
   - difftastic  # git dft
   - syncthing  # started by kpi::linux / kpi::darwin
-  - atuin  # shell history; agents get it through sbox + kpi::home::atuin
+  - atuin  # shell history; agents get it through sbox + kpi::llm::atuin
