@@ -124,6 +124,7 @@ kpi::packages::optional::pkgs:
   - tk
   - pavucontrol
   - pipewire-pulse
+  - pipewire-alsa  # ALSA `default` -> PipeWire (else it's snd-aloop, busy)
   - pasystray
   - xscreensaver
   - inotify-tools

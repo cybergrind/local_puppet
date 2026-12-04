@@ -13,7 +13,7 @@ class kpi::home::symlinks {
 
   if str2bool($facts["${user}_keys"]) {
     # never clobber a real key that already sits in ~/.ssh (e.g. on macOS)
-    ['id_rsa', 'id_rsa.pub', 'id_ed25519', 'id_ed25519.pub', 'perfect_label.pem'].each |String $key| {
+    ['id_rsa', 'id_rsa.pub', 'id_ed25519', 'id_ed25519.pub', 'id_mldsa44_ed25519', 'id_mldsa44_ed25519.pub'].each |String $key| {
       kpi::home::link { ".ssh/${key}":
         target  => ".keys/.ssh/${key}",
         mode    => '0600',
