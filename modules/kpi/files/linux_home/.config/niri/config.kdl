@@ -222,8 +222,7 @@ layout {
     }
 }
 
-// On hybrid-GPU hosts where externals all live on a non-default GPU,
-// niri_outputs.py emits a `debug { render-drm-device "..." }` line below to
+// On hybrid-GPU hosts where externals all live on a non-default GPU, // niri_outputs.py emits a `debug { render-drm-device "..." }` line below to
 // pin the renderer onto the externals' GPU. Workaround for niri #3079
 // (cross-GPU dmabuf scanout drops explicit sync on some drivers). On
 // single-GPU hosts the region stays empty. niri reads render-drm-device
@@ -236,19 +235,19 @@ debug { render-drm-device "/dev/dri/by-path/pci-0000:01:00.0-render"; }
 // on which external monitor(s) are currently connected. Edit defaults here;
 // the script will overwrite them on next run.
 // niri_outputs.py: OUTPUTS START
-output "DP-5" { mode "2560x1440"; scale 1.0; }
+output "DP-2" { mode "2560x1440"; scale 1.0; }
 // niri_outputs.py: OUTPUTS END
 
 // niri_outputs.py: WORKSPACES START
-workspace "1" { open-on-output "DP-5"; }
-workspace "2" { open-on-output "DP-5"; }
-workspace "3" { open-on-output "DP-5"; }
-workspace "4" { open-on-output "DP-5"; }
-workspace "5" { open-on-output "DP-5"; }
-workspace "6" { open-on-output "DP-5"; }
-workspace "7" { open-on-output "DP-5"; }
-workspace "8" { open-on-output "DP-5"; }
-workspace "9" { open-on-output "DP-5"; }
+workspace "1" { open-on-output "DP-2"; }
+workspace "2" { open-on-output "DP-2"; }
+workspace "3" { open-on-output "DP-2"; }
+workspace "4" { open-on-output "DP-2"; }
+workspace "5" { open-on-output "DP-2"; }
+workspace "6" { open-on-output "DP-2"; }
+workspace "7" { open-on-output "DP-2"; }
+workspace "8" { open-on-output "DP-2"; }
+workspace "9" { open-on-output "DP-2"; }
 workspace "10" { open-on-output "eDP-1"; }
 // niri_outputs.py: WORKSPACES END
 
@@ -443,8 +442,8 @@ binds {
     /////////////////////
 
 // niri_outputs.py: SCREENSHOTS START
-    Pause           { spawn-sh "GSK_RENDERER=gl glimpse-shot --screen DP-5 --tool crop"; }
-    Alt+Pause       { spawn-sh "GSK_RENDERER=gl glimpse-shot --screen DP-5 --tool crop"; }
+    Pause           { spawn-sh "GSK_RENDERER=gl glimpse-shot --screen DP-2 --tool crop"; }
+    Alt+Pause       { spawn-sh "GSK_RENDERER=gl glimpse-shot --screen DP-2 --tool crop"; }
     Shift+Pause     { spawn-sh "GSK_RENDERER=gl glimpse-shot --screen eDP-1 --tool crop"; }
     Alt+Shift+Pause { spawn-sh "GSK_RENDERER=gl glimpse-shot --screen eDP-1 --tool crop"; }
 // niri_outputs.py: SCREENSHOTS END

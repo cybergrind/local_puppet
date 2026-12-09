@@ -4,13 +4,17 @@ on which external monitor(s) are currently connected, then move any
 already-created named workspaces to their target monitor.
 
 Three profiles:
-- HDMI-A-1 only: workspaces 1-9 on HDMI-A-1, workspace 10 on eDP-1.
-                 Pause -> HDMI-A-1, Shift+Pause -> eDP-1.
-- DP-5 only:     workspaces 1-9 on DP-5, workspace 10 on eDP-1.
-                 Pause -> DP-5, Shift+Pause -> eDP-1.
-- Both externals: HDMI-A-1 placed left of DP-5, workspaces 1-9 on DP-5,
-                  workspace 10 on HDMI-A-1. eDP-1 stays on but gets no
-                  pinned workspaces. Pause -> DP-5, Shift+Pause -> HDMI-A-1.
+- HDMI only:     workspaces 1-9 on HDMI, workspace 10 on the laptop panel.
+                 Pause -> HDMI, Shift+Pause -> panel.
+- DP only:       workspaces 1-9 on DP, workspace 10 on the panel.
+                 Pause -> DP, Shift+Pause -> panel.
+- Both externals: HDMI placed left of DP, workspaces 1-9 on DP,
+                  workspace 10 on HDMI. The panel stays on but gets no
+                  pinned workspaces. Pause -> DP, Shift+Pause -> HDMI.
+
+HDMI, DP and the panel are the connected HDMI-A-*, DP-* and eDP-* outputs:
+the kernel numbers connectors in driver probe order, so the same port is
+DP-5 with the iGPU's driver loaded and DP-2 without it.
 Alt+Pause and Alt+Shift+Pause do the same as without Alt.
 
 The script rewrites four marker-delimited regions in config.kdl:
@@ -43,12 +47,13 @@ from typing import Any, Literal, TypedDict, overload
 
 
 CONFIG_PATH = Path.home() / '.config' / 'niri' / 'config.kdl'
+# Used when no output of that kind is connected
 HDMI = 'HDMI-A-1'
-DP = 'DP-5'
+DP = 'DP-1'
 LAPTOP = 'eDP-1'
 WORKSPACE_COUNT = 10
 
-# DP-5 is a 4K LG panel, but its EDID also exposes a native 2560x1440 mode.
+# The DP monitor is a 4K LG panel, but its EDID also exposes a native 2560x1440 mode.
 # Driving it at 1440p @ scale 1.0 (instead of the preferred 4K @ auto scale
 # 1.5) sends a real 1440p signal that the monitor's internal scaler stretches
 # to the full panel. Games then see a true 2560x1440 display and allocate VRAM
@@ -123,7 +128,7 @@ def notify_on_error(title: str) -> Callable:
 def main() -> int:
     outputs = niri_query('outputs')
     connected = {name for name, info in outputs.items() if info.get('logical')}
-    profile = pick_profile(connected, outputs)
+    profile = pick_profile(Connectors.find(connected), connected, outputs)
     render_device = detect_render_device(connected)
 
     with focus_preserved():
@@ -134,52 +139,69 @@ def main() -> int:
     return 0
 
 
-def dp_output_block(position: str = '') -> str:
-    """DP-5 output block forcing the native 1440p mode at scale 1.0 (see
+@dataclass(frozen=True)
+class Connectors:
+    hdmi: str
+    dp: str
+    laptop: str
+
+    @staticmethod
+    def find(connected: set[str]) -> Connectors:
+        """The first connected output of each kind; see the module docstring."""
+
+        def first(prefix: str, default: str) -> str:
+            return min((name for name in connected if name.startswith(prefix)), default=default)
+
+        return Connectors(first('HDMI-A-', HDMI), first('DP-', DP), first('eDP-', LAPTOP))
+
+
+def dp_output_block(dp: str, position: str = '') -> str:
+    """DP output block forcing the native 1440p mode at scale 1.0 (see
     DP_MODE). `position` is an optional extra statement, e.g. 'position x=N y=0;'."""
     inner = f'mode "{DP_MODE}"; scale {DP_SCALE};'
     if position:
         inner = f'{inner} {position}'
-    return f'output "{DP}" {{ {inner} }}'
+    return f'output "{dp}" {{ {inner} }}'
 
 
-def pick_profile(connected: set[str], outputs: dict[str, OutputInfo]) -> Profile:
-    has_hdmi = HDMI in connected
-    has_dp = DP in connected
+def pick_profile(names: Connectors, connected: set[str], outputs: dict[str, OutputInfo]) -> Profile:
+    hdmi, dp, laptop = names.hdmi, names.dp, names.laptop
+    has_hdmi = hdmi in connected
+    has_dp = dp in connected
     if has_hdmi and has_dp:
-        hdmi_width = logical_width(outputs[HDMI])
+        hdmi_width = logical_width(outputs[hdmi])
         return Profile(
-            name=f'{HDMI} + {DP}',
+            name=f'{hdmi} + {dp}',
             output_blocks=[
-                f'output "{HDMI}" {{ position x=0 y=0; }}',
-                dp_output_block(f'position x={hdmi_width} y=0;'),
+                f'output "{hdmi}" {{ position x=0 y=0; }}',
+                dp_output_block(dp, f'position x={hdmi_width} y=0;'),
             ],
-            workspaces=[*[(str(i), DP) for i in range(1, WORKSPACE_COUNT)], (str(WORKSPACE_COUNT), HDMI)],
-            screenshot_primary=DP,
-            screenshot_secondary=HDMI,
+            workspaces=[*[(str(i), dp) for i in range(1, WORKSPACE_COUNT)], (str(WORKSPACE_COUNT), hdmi)],
+            screenshot_primary=dp,
+            screenshot_secondary=hdmi,
         )
     if has_hdmi:
         return Profile(
-            name=f'{HDMI} only',
+            name=f'{hdmi} only',
             output_blocks=[],
-            workspaces=default_workspaces(HDMI),
-            screenshot_primary=HDMI,
-            screenshot_secondary=LAPTOP,
+            workspaces=default_workspaces(hdmi, laptop),
+            screenshot_primary=hdmi,
+            screenshot_secondary=laptop,
         )
     if has_dp:
         return Profile(
-            name=f'{DP} only',
-            output_blocks=[dp_output_block()],
-            workspaces=default_workspaces(DP),
-            screenshot_primary=DP,
-            screenshot_secondary=LAPTOP,
+            name=f'{dp} only',
+            output_blocks=[dp_output_block(dp)],
+            workspaces=default_workspaces(dp, laptop),
+            screenshot_primary=dp,
+            screenshot_secondary=laptop,
         )
-    raise OutputSelectionError(f'need {HDMI} or {DP} connected')
+    raise OutputSelectionError(f'need {hdmi} or {dp} connected')
 
 
-def default_workspaces(external: str) -> list[tuple[str, str]]:
+def default_workspaces(external: str, laptop: str) -> list[tuple[str, str]]:
     pairs = [(str(i), external) for i in range(1, WORKSPACE_COUNT)]
-    pairs.append((str(WORKSPACE_COUNT), LAPTOP))
+    pairs.append((str(WORKSPACE_COUNT), laptop))
     return pairs
 
 
