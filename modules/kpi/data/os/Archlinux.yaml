@@ -111,7 +111,7 @@ kpi::packages::linux::pkgs:
   - freerdp
   - yq
   - pcmanfm
-  - aws-cli
+  - aws-cli-v2
   - slock
   - xorg-xinput
   # sound

@@ -11,6 +11,7 @@ Three profiles:
 - Both externals: HDMI-A-1 placed left of DP-5, workspaces 1-9 on DP-5,
                   workspace 10 on HDMI-A-1. eDP-1 stays on but gets no
                   pinned workspaces. Pause -> DP-5, Shift+Pause -> HDMI-A-1.
+Alt+Pause and Alt+Shift+Pause do the same as without Alt.
 
 The script rewrites four marker-delimited regions in config.kdl:
 `niri_outputs.py: OUTPUTS / WORKSPACES / SCREENSHOTS / RENDER START/END`.
@@ -209,9 +210,13 @@ def render_workspaces(pairs: list[tuple[str, str]]) -> str:
 
 def render_screenshots(primary: str, secondary: str) -> str:
     # GSK_RENDERER=gl: GTK's Vulkan renderer segfaults in the NVIDIA driver when the editor opens.
-    return (
-        f'    Pause       {{ spawn-sh "GSK_RENDERER=gl glimpse-shot --screen {primary} --tool crop"; }}\n'
-        f'    Shift+Pause {{ spawn-sh "GSK_RENDERER=gl glimpse-shot --screen {secondary} --tool crop"; }}\n'
+    # Every binding also gets an Alt+ twin, so the shot works with Alt held down.
+    shot = 'spawn-sh "GSK_RENDERER=gl glimpse-shot --screen {} --tool crop";'
+    keys = [('Pause', primary), ('Shift+Pause', secondary)]
+    return ''.join(
+        f'    {mod + key:<{len("Alt+Shift+Pause")}} {{ {shot.format(screen)} }}\n'
+        for key, screen in keys
+        for mod in ('', 'Alt+')
     )
 
 
