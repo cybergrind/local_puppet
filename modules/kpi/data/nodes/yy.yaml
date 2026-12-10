@@ -1,3 +1,7 @@
 ---
 # tailscale_priv, the sshj unit's host name, xx tweaks in hyprland.conf
 kpi::home::node_hostname: 'yy'
+# Steam games get at most this much of the 8 GiB (kpi::linux::game_vram), the
+# rest goes to system RAM. Needs the patched driver (pkgbuilds/nvidia-open-dkms):
+# on stock 620 the overflow hits its DMA mapping bug and deadlocks it.
+kpi::home::game_vram_mb: 4608

@@ -1,6 +1,7 @@
 # The coding agents and their tooling, declared from kpi::home on Linux/macOS:
-# codegraph, pi with the pi-cybergrind package, skillctl and sbox (firejail
-# wrappers around the agent CLIs) from various-ideas, and atuin in every agent.
+# codebase-memory-mcp, pi with the pi-cybergrind package, skillctl and sbox
+# (firejail wrappers around the agent CLIs) from various-ideas, and atuin in
+# every agent.
 # The agents themselves (claude, codex, cursor agent) update themselves and are
 # not installed here.
 #   src_dir  where the checkouts go, relative to home. Never managed itself:
@@ -19,13 +20,14 @@ class kpi::llm (
   $env = ["HOME=${home_dir}", 'SKIP_SANDBOX=1']
   $path = ["${home_dir}/.local/bin", '/opt/homebrew/bin', '/usr/local/bin', '/usr/bin', '/bin']
 
-  contain kpi::llm::codegraph
+  contain kpi::llm::codebase_memory
   contain kpi::llm::pi
   contain kpi::llm::various_ideas
   contain kpi::llm::atuin
 
-  # sbox install wraps the pi launcher; atuin and codegraph register with pi.
+  # sbox install wraps the pi launcher; atuin and codebase-memory-mcp register
+  # with pi.
   Class['kpi::llm::pi'] -> Class['kpi::llm::various_ideas']
   Class['kpi::llm::pi'] -> Class['kpi::llm::atuin']
-  Class['kpi::llm::pi'] -> Class['kpi::llm::codegraph']
+  Class['kpi::llm::pi'] -> Class['kpi::llm::codebase_memory']
 }

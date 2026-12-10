@@ -6,7 +6,7 @@
   "includeCoAuthoredBy": false,
   "permissions": {
     "allow": [
-      "mcp__codegraph__*",
+      "mcp__codebase-memory-mcp__*",
       "mcp__atuin__*"
     ],
     "deny": [
@@ -25,6 +25,16 @@
             "command": "atuin hook claude-code"
           }
         ]
+      },
+      {
+        "matcher": "Grep|Glob|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "codebase-memory-mcp hook-augment",
+            "timeout": 5
+          }
+        ]
       }
     ],
     "PostToolUse": [
@@ -34,6 +44,16 @@
           {
             "type": "command",
             "command": "atuin hook claude-code"
+          }
+        ]
+      },
+      {
+        "matcher": "Read|mcp__.*codebase-memory-mcp__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "codebase-memory-mcp hook-augment",
+            "timeout": 5
           }
         ]
       }
@@ -49,12 +69,25 @@
         ]
       }
     ],
-    "UserPromptSubmit": [
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "codebase-memory-mcp hook-augment",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
       {
         "hooks": [
           {
             "type": "command",
-            "command": "codegraph prompt-hook"
+            "command": "codebase-memory-mcp hook-augment",
+            "timeout": 5
           }
         ]
       }

@@ -10,6 +10,7 @@
 #   sshj_spec     defaults to the sshj_fact / sshj_spec facts (FACTER_SSHJ_*)
 #   uid           the user's uid, for XDG_RUNTIME_DIR of systemd --user;
 #                 defaults to the <user>_uid fact (facts.d/user_data.py)
+#   game_vram_mb  Arch, NVIDIA: VRAM limit for Steam games (kpi::linux::game_vram)
 class kpi::home (
   String $user = 'kpi',
   String $home_dir = '/home/kpi',
@@ -20,6 +21,7 @@ class kpi::home (
   Boolean $sshj = true,
   Optional[String[1]] $sshj_spec = [$facts['sshj_fact'], $facts['sshj_spec']].filter |$s| { $s =~ String[1] }[0],
   Integer $uid = Integer($facts["${user}_uid"].lest || { 1000 }),
+  Optional[Integer[512]] $game_vram_mb = undef,
 ) {
   include kpi::os
 

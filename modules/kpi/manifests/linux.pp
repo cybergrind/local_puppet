@@ -1,6 +1,7 @@
 # Arch-only user session setup (systemd --user units, compositor configs, the
 # private tailnet). Declared from kpi::home, the counterpart of kpi::darwin; the
-# per-host knobs (sshj, node_hostname, msx_hub, hidpi, uid) live on kpi::home.
+# per-host knobs (sshj, node_hostname, msx_hub, hidpi, uid, game_vram_mb) live
+# on kpi::home.
 class kpi::linux (String $user, String $home_dir) {
   $home = $home_dir
 
@@ -51,6 +52,10 @@ class kpi::linux (String $user, String $home_dir) {
 
   if $kpi::home::hidpi {
     contain kpi::linux::hidpi
+  }
+
+  if $kpi::home::game_vram_mb != undef {
+    contain kpi::linux::game_vram
   }
 
   file { "${home}/.config/chrome-flags.conf":
