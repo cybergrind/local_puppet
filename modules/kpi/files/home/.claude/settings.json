@@ -17,47 +17,73 @@
   "model": "opus",
   "hooks": {
     "PreToolUse": [
-      {
+    {
         "matcher": "^Bash$",
         "hooks": [
-          {
-            "type": "command",
-            "command": "atuin hook claude-code"
-          }
+            {
+                "type": "command",
+                "command": "atuin hook claude-code"
+            }
         ]
-      },
-      {
+    },
+    {
         "matcher": "Grep|Glob|Bash",
         "hooks": [
-          {
-            "type": "command",
-            "command": "codebase-memory-mcp hook-augment",
-            "timeout": 5
-          }
+            {
+                "type": "command",
+                "command": "codebase-memory-mcp hook-augment",
+                "timeout": 5
+            }
         ]
-      }
-    ],
+    },
+    {
+        "matcher": "Grep|Glob|Bash",
+        "hooks": [
+            {
+                "type": "command",
+                "command": "/home/kpi/.local/bin/codebase-memory-mcp",
+                "args": [
+                    "hook-augment"
+                ],
+                "timeout": 5
+            }
+        ]
+    }
+],
     "PostToolUse": [
-      {
+    {
         "matcher": "^Bash$",
         "hooks": [
-          {
-            "type": "command",
-            "command": "atuin hook claude-code"
-          }
+            {
+                "type": "command",
+                "command": "atuin hook claude-code"
+            }
         ]
-      },
-      {
+    },
+    {
         "matcher": "Read|mcp__.*codebase-memory-mcp__.*",
         "hooks": [
-          {
-            "type": "command",
-            "command": "codebase-memory-mcp hook-augment",
-            "timeout": 5
-          }
+            {
+                "type": "command",
+                "command": "codebase-memory-mcp hook-augment",
+                "timeout": 5
+            }
         ]
-      }
-    ],
+    },
+    {
+        "matcher": "Read|mcp__.*codebase-memory-mcp__.*",
+        "hooks": [
+            {
+                "type": "command",
+                "command": "/home/kpi/.local/bin/codebase-memory-mcp",
+                "args": [
+                    "hook-augment"
+                ],
+                "timeout": 5
+            }
+        ]
+    }
+],
     "PostToolUseFailure": [
       {
         "matcher": "^Bash$",
@@ -70,28 +96,93 @@
       }
     ],
     "SessionStart": [
-      {
+    {
         "matcher": "startup|resume|clear|compact",
         "hooks": [
-          {
-            "type": "command",
-            "command": "codebase-memory-mcp hook-augment",
-            "timeout": 5
-          }
+            {
+                "type": "command",
+                "command": "codebase-memory-mcp hook-augment",
+                "timeout": 5
+            }
         ]
-      }
-    ],
-    "SubagentStart": [
-      {
+    },
+    {
+        "matcher": "startup",
         "hooks": [
-          {
-            "type": "command",
-            "command": "codebase-memory-mcp hook-augment",
-            "timeout": 5
-          }
+            {
+                "type": "command",
+                "command": "/home/kpi/.local/bin/codebase-memory-mcp",
+                "args": [
+                    "hook-augment"
+                ],
+                "timeout": 5
+            }
         ]
-      }
-    ]
+    },
+    {
+        "matcher": "resume",
+        "hooks": [
+            {
+                "type": "command",
+                "command": "/home/kpi/.local/bin/codebase-memory-mcp",
+                "args": [
+                    "hook-augment"
+                ],
+                "timeout": 5
+            }
+        ]
+    },
+    {
+        "matcher": "clear",
+        "hooks": [
+            {
+                "type": "command",
+                "command": "/home/kpi/.local/bin/codebase-memory-mcp",
+                "args": [
+                    "hook-augment"
+                ],
+                "timeout": 5
+            }
+        ]
+    },
+    {
+        "matcher": "compact",
+        "hooks": [
+            {
+                "type": "command",
+                "command": "/home/kpi/.local/bin/codebase-memory-mcp",
+                "args": [
+                    "hook-augment"
+                ],
+                "timeout": 5
+            }
+        ]
+    }
+],
+    "SubagentStart": [
+    {
+        "hooks": [
+            {
+                "type": "command",
+                "command": "codebase-memory-mcp hook-augment",
+                "timeout": 5
+            }
+        ]
+    },
+    {
+        "matcher": "*",
+        "hooks": [
+            {
+                "type": "command",
+                "command": "/home/kpi/.local/bin/codebase-memory-mcp",
+                "args": [
+                    "hook-augment"
+                ],
+                "timeout": 5
+            }
+        ]
+    }
+]
   },
   "statusLine": {
     "type": "command",
