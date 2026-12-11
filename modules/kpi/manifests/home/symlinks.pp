@@ -47,5 +47,9 @@ class kpi::home::symlinks {
         require => File["${home}/.ssh"],
       }
     }
+    kpi::home::link { '.local/bin/start_work':
+      target  => 'Yandex.Disk/home/start_work',
+      require => File[$home],
+    }
   }
 }

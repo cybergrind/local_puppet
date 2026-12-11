@@ -29,4 +29,25 @@ class kpi::linux::glimpse {
     provider    => shell,
     refreshonly => true,
   }
+
+  # Private overrides (e.g. manual [geolocation] coordinates) live in
+  # ~/.keys/glimpse/config.toml, stacked above ~/.config/glimpse/config.toml via
+  # GLIMPSE_CONFIG_DIR. Ignored cleanly when ~/.keys is not mounted yet.
+  $settings_dropin = "${kpi::linux::home_dir}/.config/systemd/user/glimpse-settings-daemon.service.d"
+  file { $settings_dropin:
+    ensure => directory,
+    owner  => $kpi::linux::user,
+  }
+  file { "${settings_dropin}/config-dir.conf":
+    content => "[Service]\nEnvironment=GLIMPSE_CONFIG_DIR=${kpi::linux::home_dir}/.keys/glimpse\n",
+    owner   => $kpi::linux::user,
+    notify  => Exec['glimpse-settings-daemon restart'],
+  }
+  exec { 'glimpse-settings-daemon restart':
+    command     => '/bin/systemctl --user daemon-reload && /bin/systemctl --user try-restart glimpse-settings-daemon.service',
+    user        => $kpi::linux::user,
+    environment => ["XDG_RUNTIME_DIR=/run/user/${kpi::home::uid}"],
+    provider    => shell,
+    refreshonly => true,
+  }
 }
