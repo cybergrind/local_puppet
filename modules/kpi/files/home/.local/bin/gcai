@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Commit the staged changes with a one-line message written by claude.
+"""Commit the staged changes with a one-line message written by an AI agent.
 
 The message follows the style of the repo's recent subjects. It is shown first
 and committed only after a y.
@@ -23,8 +23,24 @@ Only simple words, max 80 symbols.
 """
 
 
-# the diff sent to claude is cut here, after a --stat of all of it
+# the diff sent to the agent is cut here, after a --stat of all of it
 MAX_DIFF = 100_000
+
+DEFAULT_AGENT = 'claude'
+
+# Each agent reads the full prompt + diff from stdin and prints the reply to stdout.
+# Entries are (head, tail) so optional `--model <model>` is inserted between them.
+AGENTS = {
+    'claude': (['claude', '-p', '--no-session-persistence'], ['--tools', '']),
+    'pi': (['pi', '-p', '--no-session', '--no-tools'], []),
+    'codex': (['codex', 'exec', '--ephemeral', '--sandbox', 'read-only', '--color', 'never'], ['-']),
+    'agent': (['agent', '-p', '--output-format', 'text', '--mode', 'ask', '--trust'], []),
+}
+
+
+def agent_cmd(name, model=None):
+    head, tail = AGENTS[name]
+    return [*head, *(['--model', model] if model else []), *tail]
 
 
 def git_bytes(*args, check=True):
@@ -55,7 +71,7 @@ def staged_diff():
 
 def first_line(reply):
     """The first non-empty line, without blanks, quotes or a trailing period around it."""
-    lines = [line for line in reply.splitlines() if line.strip()]
+    lines = [line for line in reply.splitlines() if line.strip() and not line.strip().startswith('```')]
     if not lines:
         return ''
     msg = lines[0].lstrip(' \t\'"`')
@@ -90,8 +106,24 @@ def parse_args():
         description=__doc__.split('\n\n')[0],
         epilog='Any other arguments are passed on to git commit.',
     )
+    parser.add_argument(
+        '-a',
+        '--agent',
+        choices=tuple(AGENTS),
+        default=os.environ.get('GCAI_AGENT') or DEFAULT_AGENT,
+        help=f'agent to use (default: $GCAI_AGENT or {DEFAULT_AGENT})',
+    )
+    parser.add_argument(
+        '-m',
+        '--model',
+        default=os.environ.get('GCAI_MODEL') or None,
+        help='model to pass to the agent (default: $GCAI_MODEL or agent default)',
+    )
     parser.add_argument('-n', '--no-verify', action='store_true', help='skip the commit hooks (git commit -n)')
-    return parser.parse_known_args()
+    args, commit_args = parser.parse_known_args()
+    if args.agent not in AGENTS:
+        parser.error(f'invalid GCAI_AGENT: {args.agent!r} (choose from {", ".join(AGENTS)})')
+    return args, commit_args
 
 
 def main():
@@ -110,18 +142,19 @@ def main():
 
     # empty in a repo without commits yet
     subjects = git('log', '-15', '--format=%s', check=False)
+    prompt = PROMPT.format(subjects=subjects) + '\n' + diff
+    cmd = agent_cmd(args.agent, args.model)
     try:
-        reply = subprocess.run(
-            ['claude', '-p', PROMPT.format(subjects=subjects)], input=diff, capture_output=True, text=True
-        )
+        reply = subprocess.run(cmd, input=prompt, capture_output=True, text=True)
     except FileNotFoundError:
-        sys.exit('claude is not on PATH')
+        sys.exit(f'{args.agent} is not on PATH')
     if reply.returncode != 0:
-        sys.exit(reply.stderr.strip() or f'claude exited with {reply.returncode}')
+        err = reply.stderr.strip() or reply.stdout.strip()
+        sys.exit(err or f'{args.agent} exited with {reply.returncode}')
 
     msg = first_line(reply.stdout)
     if not msg:
-        sys.exit('claude returned no message')
+        sys.exit(f'{args.agent} returned no message')
     print(msg)
     if ask('commit with this message? [y/N]'):
         os.execvp('git', ['git', 'commit', *commit_args, '-m', msg])
