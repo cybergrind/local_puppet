@@ -4,7 +4,7 @@
  * every indicator a 1.5rem (24px) floor plus padding, and label pager pills
  * 1.8rem, so the bar grows to ~33px. Crush those floors here (styles.css loads
  * after the theme, so it has the last word). Class names follow glimpse's code:
- * recheck them with GTK_DEBUG=interactive glimpse-panel after an upgrade.
+ * recheck them with GTK_DEBUG=interactive glimpse-shell after an upgrade.
  */
 .panel {
     padding: 0 0.3rem;

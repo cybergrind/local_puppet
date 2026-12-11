@@ -22,11 +22,7 @@ class kpi::llm::pi {
     environment => $kpi::llm::env,
     path        => $kpi::llm::path,
   }
-  # a real pi: sbox's displaced original, or a pi on PATH that isn't sbox
-  $has_pi = @(SH/L)
-    test -e "$HOME/.local/share/sbox/real/pi" || \
-    { p=$(command -v pi) && [ "$(basename "$(readlink -f "$p")")" != sbox ]; }
-    | SH
+  $has_pi = kpi::llm::has_agent('pi')
 
   file { ["${home}/.pi", "${home}/.pi/agent"]:
     ensure  => directory,
@@ -68,10 +64,15 @@ class kpi::llm::pi {
     default:
       * => $exec_defaults,
       ;
+    # npm rewrites node_modules/.package-lock.json on every install: once it is
+    # newer than both manifests (a pull touches them), the install is current.
     'pi-cybergrind npm install':
       command => 'npm install',
       cwd     => "${home}/${checkout}",
-      creates => "${home}/${checkout}/node_modules/pi-mcp-adapter",
+      unless  => @(SH/L),
+        test node_modules/.package-lock.json -nt package.json && \
+        test node_modules/.package-lock.json -nt package-lock.json
+        | SH
       timeout => 900,
       require => [Kpi::Home::Repo[$checkout], Class['kpi::base_devel']],
       ;

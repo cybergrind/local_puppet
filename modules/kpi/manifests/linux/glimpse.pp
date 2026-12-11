@@ -1,4 +1,4 @@
-# The glimpse shell's session target and its link to the private calendar sidecars.
+# The glimpse shell's weather locale and its link to the private calendar sidecars.
 class kpi::linux::glimpse {
   # Secret calendar sidecars live in ~/.keys/glimpse/calendars (never committed);
   # expose them to glimpse via a symlink the committed config.toml references.
@@ -6,13 +6,8 @@ class kpi::linux::glimpse {
     target => '.keys/glimpse/calendars',
   }
 
-  # glimpse-session.target wants the panel, wallpaper, idle and lock units. It is
-  # enabled only: it starts with graphical-session.target (niri's startup line).
-  kpi::linux::user_service { 'glimpse-session.target':
-    ensure  => 'unmanaged',
-    user    => $kpi::linux::user,
-    require => Kpi::Install['glimpse-desktop-bin'],
-  }
+  # The package's glimpse-shell, -wallpaper and -lock user units are enabled by
+  # their preset and start with graphical-session.target (niri's startup line).
 
   # glimpse-weather picks °C/°F from LC_MEASUREMENT, but .zprofile's
   # LC_ALL=en_US.UTF-8 (imported into the user manager) means Fahrenheit.

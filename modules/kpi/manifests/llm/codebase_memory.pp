@@ -36,19 +36,19 @@ class kpi::llm::codebase_memory {
 
   $targets = {
     'claude' => {
-      'onlyif' => 'command -v claude',
+      'onlyif' => kpi::llm::has_agent('claude'),
       'unless' => "jq -e '.mcpServers[\"codebase-memory-mcp\"]' ${home}/.claude.json",
     },
     'codex'  => {
-      'onlyif' => 'command -v codex',
+      'onlyif' => kpi::llm::has_agent('codex'),
       'unless' => "grep -qs '^\\[mcp_servers\\.codebase-memory-mcp\\]' ${home}/.codex/config.toml",
     },
     'cursor' => {
-      'onlyif' => 'command -v cursor-agent',
+      'onlyif' => kpi::llm::has_agent('cursor-agent'),
       'unless' => "jq -e '.mcpServers[\"codebase-memory-mcp\"]' ${home}/.cursor/mcp.json",
     },
     'pi'     => {
-      'onlyif' => 'command -v pi',
+      'onlyif' => kpi::llm::has_agent('pi'),
       'unless' => "test -f ${home}/.pi/agent/extensions/cbmem.ts",
     },
   }

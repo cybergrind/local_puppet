@@ -13,23 +13,23 @@ class kpi::llm::atuin {
 
   $steps = {
     'atuin mcp install claude-code' => {
-      'onlyif' => 'command -v claude',
+      'onlyif' => kpi::llm::has_agent('claude'),
       'unless' => "jq -e '.mcpServers.atuin' ${home}/.claude.json",
     },
     'atuin mcp install codex' => {
-      'onlyif' => 'command -v codex',
+      'onlyif' => kpi::llm::has_agent('codex'),
       'unless' => "grep -qs '^\\[mcp_servers\\.atuin\\]' ${home}/.codex/config.toml",
     },
     'atuin hook install codex' => {
-      'onlyif' => 'command -v codex',
+      'onlyif' => kpi::llm::has_agent('codex'),
       'unless' => "grep -qs 'atuin hook codex' ${home}/.codex/hooks.json",
     },
     'atuin mcp install pi' => {
-      'onlyif' => 'command -v pi',
+      'onlyif' => kpi::llm::has_agent('pi'),
       'unless' => "jq -e '.mcpServers.atuin' ${home}/.pi/agent/mcp.json",
     },
     'atuin hook install pi' => {
-      'onlyif' => 'command -v pi',
+      'onlyif' => kpi::llm::has_agent('pi'),
       'unless' => "test -f ${home}/.pi/agent/extensions/atuin.ts",
     },
     # atuin knows no cursor harness: add the server to its mcp.json directly.
@@ -39,7 +39,7 @@ class kpi::llm::atuin {
         jq --arg a "$(command -v atuin)" '.mcpServers.atuin = {command: $a, args: ["mcp"]}' "$f" >"$t" && \
         mv "$t" "$f"
         | CMD
-      'onlyif'  => "test -f ${home}/.cursor/mcp.json",
+      'onlyif'  => "${kpi::llm::has_agent('cursor-agent')} && test -f ${home}/.cursor/mcp.json",
       'unless'  => "jq -e '.mcpServers.atuin' ${home}/.cursor/mcp.json",
     },
   }

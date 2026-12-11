@@ -24,8 +24,7 @@ class kpi::system {
     # the glimpse shell hold onto VRAM that games need. The driver ships this
     # profile for Hyprland, KWin, mutter, Xwayland but not niri (niri wiki,
     # "High VRAM usage fix"); procname is an exact match. Applies on restart.
-    $nvidia_no_reuse = ['niri', 'glimpse-agents', 'glimpse-lock', 'glimpse-notifications',
-      'glimpse-panel', 'glimpse-wallpaper']
+    $nvidia_no_reuse = ['niri', 'glimpse-shell', 'glimpse-lock', 'glimpse-wallpaper']
     $nvidia_profiles = {
       'rules'    => [{
           'pattern' => {
